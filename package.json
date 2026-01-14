@@ -1,15 +1,40 @@
 {
-  "name": "app",
-  "version": "1.0.50",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "bun run --watch src/index.ts"
-  },
-  "dependencies": {
-    "elysia": "latest"
-  },
-  "devDependencies": {
-    "bun-types": "latest"
-  },
-  "module": "src/index.js"
+    "name": "app",
+    "version": "1.0.50",
+    "type": "module",
+    "scripts": {
+        "test": "bun test",
+        "test:watch": "bun test --watch",
+        "dev": "bun run --watch src/index.ts",
+        "lint": "eslint src",
+        "lint:fix": "eslint src --fix",
+        "format": "prettier --write src",
+        "db:makemigrations": "drizzle-kit generate --config=./drizzle.config.ts",
+        "db:migrate": "drizzle-kit migrate --config=./drizzle.config.ts",
+        "prepare": "husky"
+    },
+    "dependencies": {
+        "@elysiajs/openapi": "^1.4.13",
+        "@elysiajs/swagger": "^1.3.1",
+        "@types/config": "^3.3.5",
+        "config": "^4.1.1",
+        "drizzle-orm": "^0.45.1",
+        "drizzle-typebox": "^0.3.3",
+        "elysia": "latest",
+        "ioredis": "^5.9.1",
+        "pino": "^10.1.1"
+    },
+    "devDependencies": {
+        "@typescript-eslint/eslint-plugin": "^8.53.0",
+        "@typescript-eslint/parser": "^8.53.0",
+        "bun-types": "latest",
+        "drizzle-kit": "^0.31.8",
+        "eslint": "^9.39.2",
+        "eslint-plugin-unused-imports": "^4.3.0",
+        "husky": "^9.1.7",
+        "lint-staged": "^16.2.7",
+        "postgres": "^3.4.8",
+        "prettier": "^3.7.4"
+    },
+    "module": "src/index.js"
 }
