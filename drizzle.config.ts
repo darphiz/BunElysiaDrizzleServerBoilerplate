@@ -5,7 +5,6 @@ export default defineConfig({
     out: './src/db/migrations',
     dialect: 'postgresql',
     dbCredentials: {
-        // Use direct Postgres connection for migrations (not PgBouncer)
-        url: Bun.env.MIGRATION_DATABASE_URL || Bun.env.DATABASE_URL!,
+        url: process.env.DATABASE_URL!,
     },
 });

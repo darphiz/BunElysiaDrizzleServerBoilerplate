@@ -1,5 +1,9 @@
 import { describe, test, expect } from 'bun:test';
-import { AppResponse } from '@/core/utils/response';
+import { AppResponse, HttpStatus } from '@/core/utils/response';
+
+const mockSet: any = {
+    status: 200,
+};
 
 describe('AppResponse', () => {
     describe('success', () => {
@@ -26,44 +30,38 @@ describe('AppResponse', () => {
             expect(response.data).toEqual(data);
             expect(response.message).toBe('Success');
         });
-
-        test('returns success response with errors array', () => {
-            const errors = [{ field: 'test', message: 'error' }];
-            const response = AppResponse.success('Success', null, errors);
-
-            expect(response.errors).toEqual(errors);
-        });
     });
 
     describe('error', () => {
         test('returns error response with default message', () => {
-            const response = AppResponse.error();
+            const response = AppResponse.error(mockSet);
 
             expect(response).toEqual({
                 message: 'Request failed',
                 data: null,
                 errors: null,
             });
+            expect(mockSet.status).toBe(HttpStatus.BAD_REQUEST);
         });
 
         test('returns error response with custom message', () => {
-            const response = AppResponse.error('Something went wrong');
+            const response = AppResponse.error(mockSet, 'Something went wrong');
 
             expect(response.message).toBe('Something went wrong');
-        });
-
-        test('returns error response with data', () => {
-            const data = { details: 'More info' };
-            const response = AppResponse.error('Error', data);
-
-            expect(response.data).toEqual(data);
+            expect(mockSet.status).toBe(HttpStatus.BAD_REQUEST);
         });
 
         test('returns error response with errors array', () => {
             const errors = [{ path: 'title', message: 'Required', code: '1' }];
-            const response = AppResponse.error('Validation failed', null, errors);
+            const response = AppResponse.error(
+                mockSet,
+                'Validation failed',
+                HttpStatus.BAD_REQUEST,
+                errors
+            );
 
             expect(response.errors).toEqual(errors);
+            expect(mockSet.status).toBe(HttpStatus.BAD_REQUEST);
         });
     });
 });

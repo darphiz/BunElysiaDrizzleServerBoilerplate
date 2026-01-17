@@ -16,11 +16,16 @@ export const handleApplicationError = ({ code, error, set: _set }: ErrorContext)
     const message = isError ? error.message : String(error);
     const stack = isError ? error.stack : undefined;
 
+    const dummySet: any = {};
+
     if (code === 'NOT_FOUND') {
-        return new Response(JSON.stringify(AppResponse.error('Resource not found')), {
-            status: 404,
-            headers: { 'content-type': 'application/json; charset=utf-8' },
-        });
+        return new Response(
+            JSON.stringify(AppResponse.error(dummySet, 'Resource not found', 404)),
+            {
+                status: 404,
+                headers: { 'content-type': 'application/json; charset=utf-8' },
+            }
+        );
     }
 
     if (code === 'VALIDATION' && error instanceof ValidationError) {
@@ -38,7 +43,7 @@ export const handleApplicationError = ({ code, error, set: _set }: ErrorContext)
         });
 
         return new Response(
-            JSON.stringify(AppResponse.error('Validation failed', null, formattedErrors)),
+            JSON.stringify(AppResponse.error(dummySet, 'Validation failed', 422, formattedErrors)),
             {
                 status: 422,
                 headers: { 'content-type': 'application/json; charset=utf-8' },
@@ -58,7 +63,11 @@ export const handleApplicationError = ({ code, error, set: _set }: ErrorContext)
 
     return new Response(
         JSON.stringify(
-            AppResponse.error(Bun.env.NODE_ENV === 'production' ? 'Internal server error' : message)
+            AppResponse.error(
+                dummySet,
+                Bun.env.NODE_ENV === 'production' ? 'Internal server error' : message,
+                500
+            )
         ),
         {
             status: 500,

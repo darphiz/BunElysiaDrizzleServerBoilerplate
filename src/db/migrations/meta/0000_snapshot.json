@@ -1,5 +1,5 @@
 {
-    "id": "2d7e0c09-a2c7-46c8-a87c-29cdaf3b7370",
+    "id": "3c1bb80e-81c0-4674-903b-982590e3e7b3",
     "prevId": "00000000-0000-0000-0000-000000000000",
     "version": "7",
     "dialect": "postgresql",
@@ -10,10 +10,20 @@
             "columns": {
                 "id": {
                     "name": "id",
-                    "type": "uuid",
+                    "type": "integer",
                     "primaryKey": true,
                     "notNull": true,
-                    "default": "gen_random_uuid()"
+                    "identity": {
+                        "type": "always",
+                        "name": "posts_id_seq",
+                        "schema": "public",
+                        "increment": "1",
+                        "startWith": "1",
+                        "minValue": "1",
+                        "maxValue": "2147483647",
+                        "cache": "1",
+                        "cycle": false
+                    }
                 },
                 "title": {
                     "name": "title",
@@ -27,9 +37,9 @@
                     "primaryKey": false,
                     "notNull": true
                 },
-                "author_id": {
-                    "name": "author_id",
-                    "type": "uuid",
+                "author_name": {
+                    "name": "author_name",
+                    "type": "text",
                     "primaryKey": false,
                     "notNull": false
                 },

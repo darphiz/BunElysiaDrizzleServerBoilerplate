@@ -23,7 +23,17 @@ describe('Posts Routes', () => {
 
             const body = await response.json();
             expect(body.message).toBe('Posts fetched');
-            expect(body.data).toEqual([]);
+            expect(body.data).toEqual({
+                records: [],
+                meta: {
+                    total: 0,
+                    page: 1,
+                    pageSize: 20,
+                    totalPages: 0,
+                    hasNext: false,
+                    hasPrevious: false,
+                },
+            });
         });
 
         test('returns list of posts from database', async () => {
@@ -39,17 +49,35 @@ describe('Posts Routes', () => {
 
             const body = await response.json();
             expect(body.message).toBe('Posts fetched');
-            expect(body.data).toHaveLength(2);
+            expect(body.data.records).toHaveLength(2);
+            expect(body.data.meta).toEqual({
+                total: 2,
+                page: 1,
+                pageSize: 20,
+                totalPages: 1,
+                hasNext: false,
+                hasPrevious: false,
+            });
         });
 
         test('returns cached posts when available in Redis', async () => {
-            const cachedPosts = [{ id: 'cached', title: 'Cached Post' }];
-            mocks.redis._cache['posts'] = JSON.stringify(cachedPosts);
+            const cachedResponse = {
+                records: [{ id: 'cached', title: 'Cached Post' }],
+                meta: {
+                    total: 1,
+                    page: 1,
+                    pageSize: 20,
+                    totalPages: 1,
+                    hasNext: false,
+                    hasPrevious: false,
+                },
+            };
+            mocks.redis._cache['posts:p:1:s:20:o:desc'] = JSON.stringify(cachedResponse);
 
             const response = await app.handle(new Request('http://localhost/posts'));
 
             const body = await response.json();
-            expect(body.data).toEqual(cachedPosts);
+            expect(body.data).toEqual(cachedResponse);
         });
     });
 

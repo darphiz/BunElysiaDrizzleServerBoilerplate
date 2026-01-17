@@ -6,6 +6,8 @@
         "test": "bun test",
         "test:watch": "bun test --watch",
         "dev": "bun run --watch src/index.ts",
+        "start": "NODE_ENV=production bun run src/index.ts",
+        "prod": "NODE_ENV=production bun run src/index.ts",
         "lint": "eslint src",
         "lint:fix": "eslint src --fix",
         "format": "prettier --write src",
@@ -22,6 +24,7 @@
         "drizzle-typebox": "^0.3.3",
         "elysia": "latest",
         "ioredis": "^5.9.1",
+        "lru-cache": "^11.2.4",
         "pino": "^10.1.1"
     },
     "devDependencies": {

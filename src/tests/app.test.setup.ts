@@ -16,6 +16,9 @@ export const createMockDb = () => {
         async (_sql, _params, method) => {
             // Return mock data based on query type
             if (method === 'all') {
+                if (_sql.toLowerCase().includes('count')) {
+                    return { rows: [{ count: String(mockPostsData.length) }] };
+                }
                 return { rows: mockPostsData };
             }
             return { rows: [] };
