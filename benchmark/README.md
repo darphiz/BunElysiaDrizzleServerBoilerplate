@@ -1,171 +1,67 @@
-# Elysia API Benchmark Tool
+# API Benchmark Tool
 
-A high-performance stress testing and benchmarking tool for the Elysia API, written in Go.
+A high-performance stress testing tool written in Go to benchmark the Elysia API.
 
 ## Features
 
-- 🚀 **High Concurrency**: Send thousands of concurrent requests
-- 📊 **Comprehensive Metrics**: Track response times, success rates, and throughput
-- 📈 **Latency Percentiles**: P50, P90, P95, P99 latency measurements
-- 💾 **Memory Monitoring**: Track memory usage of the benchmark tool
-- 🎯 **Multi-Endpoint Testing**: Tests GET and POST endpoints
-- 🎲 **Random Data Generation**: Generates random post entities for realistic testing
-- 📁 **JSON Export**: Exports detailed reports for further analysis
+- **High Concurrency**: Supports massive concurrent load (10k+ workers).
+- **Auto-Tuning**: Automatically detects system limits (ulimit) and adjusts optimization.
+- **Detailed Metrics**: Tracks min/max/avg latency, percentiles (p50, p90, p95, p99), and success rates.
+- **Visual Reporting**: Generates HTML dashboards from JSON reports.
+- **Realistic Traffic**:
+    - Random pagination for `GET /posts`.
+    - Data seeding (warm-up) phase.
+    - Randomized payload generation for `POST /posts`.
 
-## Tested Endpoints
+## Configured Endpoints
 
-| Endpoint     | Method | Weight | Description                        |
-| ------------ | ------ | ------ | ---------------------------------- |
-| `/posts`     | GET    | 40%    | Fetch all posts                    |
-| `/posts/:id` | GET    | 30%    | Fetch a single post by ID          |
-| `/posts`     | POST   | 30%    | Create a new post with random data |
-
-## Prerequisites
-
-- Go 1.21 or later
-- The Elysia API server running (default: `http://localhost:8080`)
+| Endpoint | Method | Weight | Description                        |
+| -------- | ------ | ------ | ---------------------------------- |
+| `/posts` | GET    | 50%    | Fetch posts with random pagination |
+| `/posts` | POST   | 50%    | Create new post with random data   |
 
 ## Usage
 
-### Basic Usage
+### 1. Run the Benchmark
 
 ```bash
-# Navigate to the benchmark directory
 cd benchmark
-
-# Run with default settings (1000 requests, 100 concurrent workers)
-go run main.go
+go run main.go -requests=10000 -concurrency=100
 ```
 
-### Custom Configuration
+### 2. Visualize Results
+
+Generate an HTML dashboard from the latest report:
 
 ```bash
-# Send 5000 requests with 200 concurrent workers
-go run main.go -requests=5000 -concurrency=200
-
-# Test against a different URL
-go run main.go -url=http://api.example.com:3000
-
-# High load test: 10,000 requests with 500 concurrent workers
-go run main.go -requests=10000 -concurrency=500
+bun visualize.ts
 ```
 
-### Build and Run
+## Options
 
-```bash
-# Build the binary
-go build -o elysia-bench
+| Flag           | Default                 | Description                               |
+| -------------- | ----------------------- | ----------------------------------------- |
+| `-url`         | `http://localhost:8080` | Target API URL                            |
+| `-requests`    | `1000`                  | Total requests to send                    |
+| `-concurrency` | `100`                   | Number of parallel workers                |
+| `-duration`    | `0`                     | Duration limit in seconds (0 = unlimited) |
 
-# Run the binary
-./elysia-bench -requests=5000 -concurrency=200
-```
+## Example Scenarios
 
-## Command Line Options
-
-| Flag           | Default                 | Description                                 |
-| -------------- | ----------------------- | ------------------------------------------- |
-| `-url`         | `http://localhost:8080` | Base URL of the API                         |
-| `-requests`    | `1000`                  | Total number of requests to send            |
-| `-concurrency` | `100`                   | Number of concurrent workers                |
-| `-duration`    | `0`                     | Duration in seconds (0 = use request count) |
-
-## Output
-
-### Console Report
-
-The tool provides a colorful console report with:
-
-- **Overall Statistics**: Total duration, requests/sec, success rate
-- **Per-Endpoint Metrics**: Breakdown by each endpoint with latency stats
-- **Memory Statistics**: Memory usage of the benchmark tool itself
-- **Availability Assessment**: Rating based on success rate
-
-### JSON Export
-
-Each run exports a detailed JSON report file named:
-
-```
-benchmark_report_YYYY-MM-DD_HH-MM-SS.json
-```
-
-Example JSON structure:
-
-```json
-{
-  "timestamp": "2026-01-14T17:35:00+01:00",
-  "summary": {
-    "total_duration_ms": 5234,
-    "total_requests": 1000,
-    "successful_requests": 998,
-    "failed_requests": 2,
-    "success_rate": 99.8,
-    "requests_per_second": 191.05
-  },
-  "memory": {
-    "alloc_mb": 12.45,
-    "total_alloc_mb": 156.78,
-    "sys_mb": 24.56,
-    "gc_cycles": 12
-  },
-  "endpoints": {
-    "GET /posts": {
-      "total_requests": 400,
-      "avg_latency_us": 2340,
-      "p95_latency_us": 4500,
-      ...
-    },
-    ...
-  }
-}
-```
-
-## Interpreting Results
-
-### Success Rate
-
-- **99.99%+**: Enterprise-grade availability
-- **99.9%+**: Production-ready
-- **99%+**: Acceptable for most use cases
-- **95%+**: Needs improvement
-- **< 95%**: Requires immediate attention
-
-### Latency Percentiles
-
-- **P50**: Median response time (50% of requests are faster)
-- **P90**: 90% of requests are faster than this
-- **P95**: Useful for SLA definitions
-- **P99**: Tail latency (important for worst-case scenarios)
-
-## Tips for Accurate Benchmarking
-
-1. **Warm up the server** before running benchmarks
-2. **Run multiple benchmark sessions** to get consistent results
-3. **Monitor server resources** (CPU, memory) during the test
-4. **Start with lower concurrency** and gradually increase
-5. **Test in a similar environment** to production
-
-## Example Test Scenarios
-
-### Smoke Test
+**Smoke Test:**
 
 ```bash
 go run main.go -requests=100 -concurrency=10
 ```
 
-### Load Test
+**Stress Test (10k Users):**
 
 ```bash
-go run main.go -requests=5000 -concurrency=100
+go run main.go -requests=500000 -concurrency=10000
 ```
 
-### Stress Test
+## Understanding Results
 
-```bash
-go run main.go -requests=10000 -concurrency=500
-```
-
-### Spike Test
-
-```bash
-go run main.go -requests=1000 -concurrency=1000
-```
+- **Success Rate**: >99% is ideal. <95% indicates server overload (timeouts/refusals).
+- **P50 Latency**: Median response time. Low is better.
+- **P99 Latency**: The "slowest" 1% of users. High P99 under load usually indicates queueing.
