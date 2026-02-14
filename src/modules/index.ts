@@ -1,4 +1,3 @@
-import { Elysia } from 'elysia';
-import postModule from './post';
+import Elysia from "elysia";
 
-export const modules = new Elysia().use(postModule);
+export const modules = new Elysia()

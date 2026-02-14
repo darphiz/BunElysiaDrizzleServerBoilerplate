@@ -1,12 +1,11 @@
 import { Elysia } from 'elysia';
-import { services } from '@/setup';
 import { modules } from '@/modules';
 import { logger } from '@/core/logger';
 import config from 'config';
 import { AppResponse } from '@/core/utils/response';
 import { handleApplicationError } from '@/core/utils/error';
 import { openapi } from '@elysiajs/openapi';
-import { db } from '@/core/db';
+import { db } from '@/core/db/client';
 import { sql } from 'drizzle-orm';
 
 const PORT = config.get<number>('app.port');
@@ -34,7 +33,7 @@ async function bootstrap() {
             openapi({
                 documentation: {
                     info: {
-                        title: 'Elysia Boilerplate API',
+                        title: 'Elysia API',
                         version: '1.0.0',
                         description: 'Production-ready Elysia API boilerplate',
                     },
@@ -63,7 +62,6 @@ async function bootstrap() {
             );
         })
         .onError((ctx) => handleApplicationError(ctx))
-        .use(services)
         .use(modules)
         .get('/', () => AppResponse.success('Server is running'))
         .listen(PORT);

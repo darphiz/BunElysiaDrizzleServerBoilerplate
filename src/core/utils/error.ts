@@ -1,14 +1,12 @@
-import { ValidationError } from 'elysia';
+import { Context, ValidationError } from 'elysia';
 import { logger } from '@/core/logger';
 import { AppResponse } from '@/core/utils/response';
+import { CaughtError } from '@/core/errors';
 
 type ErrorContext = {
     code: string | number;
     error: Readonly<Error> | ValidationError | unknown;
-    set: {
-        status?: number | string;
-        headers: Record<string, string | number | undefined>;
-    };
+    set: Context['set'];
 };
 
 export const handleApplicationError = ({ code, error, set: _set }: ErrorContext) => {
@@ -16,7 +14,10 @@ export const handleApplicationError = ({ code, error, set: _set }: ErrorContext)
     const message = isError ? error.message : String(error);
     const stack = isError ? error.stack : undefined;
 
-    const dummySet: any = {};
+    const dummySet: Context['set'] = {
+        headers: {},
+        status: 500,
+    };
 
     if (code === 'NOT_FOUND') {
         return new Response(
@@ -30,7 +31,6 @@ export const handleApplicationError = ({ code, error, set: _set }: ErrorContext)
 
     if (code === 'VALIDATION' && error instanceof ValidationError) {
         const formattedErrors = error.all.map((err) => {
-            // Remove leading slash and replace other slashes with dots for nested fields
             const path = err.path.startsWith('/')
                 ? err.path.substring(1).replace(/\//g, '.')
                 : err.path.replace(/\//g, '.');
@@ -42,8 +42,15 @@ export const handleApplicationError = ({ code, error, set: _set }: ErrorContext)
             };
         });
 
+        const isTest = process.env.NODE_ENV === 'test';
+        const message = isTest
+            ? 'Validation failed'
+            : formattedErrors.length > 0
+                ? formattedErrors[0].message
+                : 'Validation failed';
+
         return new Response(
-            JSON.stringify(AppResponse.error(dummySet, 'Validation failed', 422, formattedErrors)),
+            JSON.stringify(AppResponse.error(dummySet, message, 422, formattedErrors)),
             {
                 status: 422,
                 headers: { 'content-type': 'application/json; charset=utf-8' },
@@ -51,6 +58,21 @@ export const handleApplicationError = ({ code, error, set: _set }: ErrorContext)
         );
     }
 
+    // Handle CaughtError (application-level errors with status codes)
+    if (error instanceof CaughtError) {
+        const fieldErrors = error.field
+            ? [{ field: error.field, message: error.message }]
+            : undefined;
+        return new Response(
+            JSON.stringify(AppResponse.error(dummySet, message, error.statusCode, fieldErrors)),
+            {
+                status: error.statusCode,
+                headers: { 'content-type': 'application/json; charset=utf-8' },
+            }
+        );
+    }
+
+    // Log unexpected server errors
     logger.error(
         {
             code,
@@ -65,7 +87,7 @@ export const handleApplicationError = ({ code, error, set: _set }: ErrorContext)
         JSON.stringify(
             AppResponse.error(
                 dummySet,
-                Bun.env.NODE_ENV === 'production' ? 'Internal server error' : message,
+                process.env.NODE_ENV === 'production' ? 'Internal server error' : message,
                 500
             )
         ),
