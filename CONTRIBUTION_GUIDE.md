@@ -2,60 +2,41 @@
 
 This guide helps you identify the **best contributions** based on **impact** and **effort**. Start here!
 
+**Recently completed (prototype improvements):** Environment config, `.env.example`, CORS, health checks, security headers, request ID middleware, CONTRIBUTING.md, LICENSE, and friendlier production error messages are now in place.
+
 ---
 
 ## 🚀 **HIGH IMPACT, LOW EFFORT** (Start Here!)
 
-### 1. **Complete Environment Configuration** ⭐⭐⭐
+### 1. **Complete Environment Configuration** ⭐⭐⭐ ✅ DONE
 
 **Impact:** High | **Effort:** Low | **Time:** 1-2 hours
 
-**What to do:**
+**Status:** Implemented. `.env.example` documents all variables; `config/production.ts` and `config/test.ts` are filled in with env-based values and sensible defaults.
 
-- Complete `config/production.ts` and `config/test.ts` (currently empty)
-- Add environment variable validation using `zod`
-- Create comprehensive `.env.example` with all variables documented
-
-**Files to modify:**
-
-- `config/production.ts`
-- `config/test.ts`
-- `.env.example`
-- Create `src/core/env.ts` for validation
-
-**Why it matters:** Prevents production bugs, improves developer onboarding
+**Remaining (optional):** Add env validation with `zod` in `src/core/env.ts` for fail-fast on missing required vars.
 
 ---
 
-### 2. **Add CORS Support** ⭐⭐⭐
+### 2. **Add CORS Support** ⭐⭐⭐ ✅ DONE
 
 **Impact:** High | **Effort:** Low | **Time:** 30 minutes
 
-**What to do:**
-
-- Install `@elysiajs/cors`
-- Configure CORS middleware in `src/index.ts`
-- Environment-specific CORS settings
-
-**Why it matters:** Essential for frontend integration, currently missing
+**Status:** Implemented. Custom CORS middleware in `src/core/middleware/cors.ts` (no extra dependency). Configurable via `CORS_ORIGIN`, `CORS_METHODS`, `CORS_HEADERS`. Handles OPTIONS preflight.
 
 ---
 
-### 3. **Health Check Endpoints** ⭐⭐⭐
+### 3. **Health Check Endpoints** ⭐⭐⭐ ✅ DONE
 
 **Impact:** High | **Effort:** Low | **Time:** 1 hour
 
-**What to do:**
+**Status:** Implemented. `src/modules/health/index.ts` provides:
 
-- Add `/health` endpoint (checks DB + Redis)
-- Add `/ready` endpoint (for Kubernetes)
-- Add `/metrics` endpoint (basic metrics)
+- `GET /health` – status plus DB and Redis
+- `GET /health/live` – liveness
+- `GET /health/ready` – readiness (DB + Redis)
 
-**Files to create:**
-
-- `src/modules/health/index.ts`
-
-**Why it matters:** Critical for production deployments, monitoring, load balancers
+**Remaining (optional):** Add `/metrics` for Prometheus if needed.
 
 ---
 
@@ -117,21 +98,11 @@ This guide helps you identify the **best contributions** based on **impact** and
 
 ---
 
-### 7. **Security Headers Middleware** ⭐⭐⭐
+### 7. **Security Headers Middleware** ⭐⭐⭐ ✅ DONE
 
 **Impact:** High | **Effort:** Low-Medium | **Time:** 1-2 hours
 
-**What to do:**
-
-- Add security headers (X-Frame-Options, CSP, etc.)
-- Create security middleware
-- Configure per environment
-
-**Files to create:**
-
-- `src/core/middleware/security.ts`
-
-**Why it matters:** Protects against common web vulnerabilities
+**Status:** Implemented. `src/core/middleware/security.ts` sets X-Content-Type-Options, X-Frame-Options, X-XSS-Protection, Referrer-Policy, Permissions-Policy.
 
 ---
 
@@ -293,12 +264,12 @@ This guide helps you identify the **best contributions** based on **impact** and
 - Document module structure
 - Create architecture diagrams
 - Explain design decisions
-- Add contributing guide
 
 **Files to create:**
 
 - `docs/ARCHITECTURE.md`
-- `CONTRIBUTING.md`
+
+**Note:** `CONTRIBUTING.md` is already in place.
 
 **Why it matters:** Easier onboarding, better understanding
 
@@ -306,12 +277,13 @@ This guide helps you identify the **best contributions** based on **impact** and
 
 ## 🎯 **RECOMMENDED CONTRIBUTION ORDER**
 
-### **Phase 1: Quick Wins** (1-2 days)
+### **Phase 1: Quick Wins** (1-2 days) — ✅ Most items done
 
-1. Complete Environment Configuration (#1)
-2. Add CORS Support (#2)
-3. Health Check Endpoints (#3)
-4. Security Headers (#7)
+1. ✅ Complete Environment Configuration (#1)
+2. ✅ Add CORS Support (#2)
+3. ✅ Health Check Endpoints (#3)
+4. ✅ Security Headers (#7)
+5. ✅ Request ID middleware, CONTRIBUTING.md, LICENSE, improved error messages (see Quick Wins)
 
 ### **Phase 2: Production Readiness** (3-5 days)
 
@@ -362,7 +334,7 @@ This guide helps you identify the **best contributions** based on **impact** and
 7. ✅ Run tests (`bun test`)
 8. ✅ Run linter (`bun run lint`)
 9. ✅ Update documentation
-10. ✅ Create a PR with clear description
+   10.✅ Create a PR with clear description
 
 ---
 
@@ -372,12 +344,13 @@ These are perfect for your first contribution:
 
 - [ ] Fix typos in README
 - [ ] Add missing JSDoc comments
-- [ ] Improve error messages
+- [x] Improve error messages (production 500 message done)
 - [ ] Add more examples to README
 - [ ] Add `.editorconfig` file
-- [ ] Add `LICENSE` file
+- [x] Add `LICENSE` file (MIT)
 - [ ] Create `CHANGELOG.md`
 - [ ] Add code comments for complex logic
+- [x] Create `CONTRIBUTING.md`
 
 ---
 

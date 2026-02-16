@@ -2,6 +2,8 @@
 
 This document outlines potential improvements and upgrade opportunities for the Bun + Elysia + Drizzle boilerplate. Organized by priority and impact.
 
+**Recent completions (prototype phase):** CORS, security headers, health checks, request ID middleware, `.env.example`, production/test configs, CONTRIBUTING.md, LICENSE (MIT), and improved production error messages.
+
 ---
 
 ## 🔒 **SECURITY & AUTHENTICATION** (High Priority)
@@ -27,13 +29,15 @@ This document outlines potential improvements and upgrade opportunities for the 
 
 ### 2. **Security Headers & Middleware**
 
-- [ ] **CORS Configuration**
-    - Add `@elysiajs/cors` plugin
-    - Configure allowed origins, methods, headers
-    - Environment-specific CORS settings
+- [x] **CORS Configuration** ✅
+    - Custom middleware in `src/core/middleware/cors.ts` (no extra dependency)
+    - Configurable via `CORS_ORIGIN`, `CORS_METHODS`, `CORS_HEADERS`
+    - OPTIONS preflight handled
 
-- [ ] **Security Headers**
-    - Helmet-like security headers (X-Frame-Options, CSP, etc.)
+- [x] **Security Headers** ✅
+    - `src/core/middleware/security.ts`: X-Content-Type-Options, X-Frame-Options, X-XSS-Protection, Referrer-Policy, Permissions-Policy
+
+- [ ] **Remaining**
     - Rate limiting middleware (using Redis)
     - Request size limits
     - Input sanitization
@@ -70,7 +74,6 @@ This document outlines potential improvements and upgrade opportunities for the 
 - [ ] **Error Recovery**
     - Graceful shutdown handling
     - Database connection retry logic
-    - Health check endpoints
 
 ### 5. **Database Enhancements**
 
@@ -131,16 +134,16 @@ This document outlines potential improvements and upgrade opportunities for the 
     - Request tracing
     - Performance metrics collection
 
-- [ ] **Structured Logging Enhancements**
-    - Add request IDs for tracing
-    - Log correlation across services
-    - Log levels configuration per environment
-    - Log aggregation setup (ELK, Loki, etc.)
+- [x] **Structured Logging Enhancements** ✅
+    - Request ID middleware (`src/core/middleware/requestId.ts`) – request/response header + context
+    - Logs include `requestId` for correlation
+- [ ] **Remaining:** Log levels per env, log aggregation (ELK, Loki, etc.)
 
-- [ ] **Health Checks**
-    - `/health` endpoint with DB/Redis status
-    - `/ready` endpoint for Kubernetes readiness
-    - `/metrics` endpoint for Prometheus
+- [x] **Health Checks** ✅
+    - `GET /health` – status + DB/Redis
+    - `GET /health/live` – liveness
+    - `GET /health/ready` – readiness
+- [ ] **Optional:** `/metrics` for Prometheus
 
 ---
 
@@ -230,7 +233,7 @@ This document outlines potential improvements and upgrade opportunities for the 
 - [ ] **Code Documentation**
     - JSDoc comments for public APIs
     - Architecture decision records (ADRs)
-    - Contributing guidelines
+- [x] **Contributing guidelines** ✅ – `CONTRIBUTING.md`
 
 ### 15. **Developer Documentation**
 
@@ -279,11 +282,11 @@ This document outlines potential improvements and upgrade opportunities for the 
 
 ### 18. **Configuration Management**
 
-- [ ] **Environment-Specific Configs**
-    - Complete `production.ts` config
-    - Complete `test.ts` config
-    - Staging environment config
-    - Config validation on startup
+- [x] **Environment-Specific Configs** ✅
+    - `config/production.ts` – port, poolSize, env-based URLs
+    - `config/test.ts` – test defaults and smaller pool
+    - `.env.example` – all variables documented with comments
+- [ ] **Remaining:** Staging config, config validation on startup (e.g. zod)
 
 - [ ] **Secrets Management**
     - Document secrets management approach
@@ -361,16 +364,15 @@ This document outlines potential improvements and upgrade opportunities for the 
 
 These are smaller improvements that provide immediate value:
 
-1. ✅ **Fix Docker Compose platform issue** (Already done - commented out arm64)
-2. [ ] **Add `.env.example` with all required variables**
-3. [ ] **Add `CONTRIBUTING.md` guide**
+1. ✅ **Fix Docker Compose platform issue** (commented out arm64)
+2. ✅ **Add `.env.example` with all required variables**
+3. ✅ **Add `CONTRIBUTING.md` guide**
 4. [ ] **Add `CHANGELOG.md`**
-5. [ ] **Add license file** (MIT, Apache, etc.)
-6. [ ] **Improve error messages** (more user-friendly)
-7. [ ] **Add request ID middleware** for tracing
+5. ✅ **Add license file** (MIT)
+6. ✅ **Improve error messages** (production 500 message)
+7. ✅ **Add request ID middleware** for tracing
 8. [ ] **Add API response time logging**
-9. [ ] **Create `docker-compose.dev.yml`** for development
-10. [ ] **Add `tsconfig.build.json`** for production builds
+9. [ ] **Create `docker-compose.dev.yml`** for development 10.[ ] **Add `tsconfig.build.json`** for production builds
 
 ---
 
@@ -396,6 +398,6 @@ These are smaller improvements that provide immediate value:
 
 ---
 
-**Last Updated:** 2026-02-16
-**Maintainer:** Your Friend
+**Last Updated:** 2026-02-16 (updated after prototype improvements)
+**Maintainer:** Darphiz
 **Contributors:** Welcome! 🎉
