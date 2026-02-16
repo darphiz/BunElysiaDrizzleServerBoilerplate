@@ -8,6 +8,9 @@ import { handleApplicationError } from '@/core/utils/error';
 import { openapi } from '@elysiajs/openapi';
 import { db } from '@/core/db';
 import { sql } from 'drizzle-orm';
+import { requestId } from '@/core/middleware/requestId';
+import { cors } from '@/core/middleware/cors';
+import { securityHeaders } from '@/core/middleware/security';
 
 const PORT = config.get<number>('app.port');
 
@@ -30,6 +33,9 @@ async function bootstrap() {
     }
 
     const app = new Elysia()
+        .use(requestId)
+        .use(cors)
+        .use(securityHeaders)
         .use(
             openapi({
                 documentation: {
@@ -43,18 +49,20 @@ async function bootstrap() {
                 path: '/docs',
             })
         )
-        .onBeforeHandle(({ request }) => {
+        .onBeforeHandle(({ request, requestId: reqId }) => {
             logger.info(
                 {
+                    requestId: reqId,
                     method: request.method,
                     url: new URL(request.url).pathname,
                 },
                 'Incoming request'
             );
         })
-        .onAfterResponse(({ request, set }) => {
+        .onAfterResponse(({ request, set, requestId: reqId }) => {
             logger.info(
                 {
+                    requestId: reqId,
                     method: request.method,
                     url: new URL(request.url).pathname,
                     status: set.status,

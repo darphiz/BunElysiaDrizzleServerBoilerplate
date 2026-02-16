@@ -30,7 +30,6 @@ export const handleApplicationError = ({ code, error, set: _set }: ErrorContext)
 
     if (code === 'VALIDATION' && error instanceof ValidationError) {
         const formattedErrors = error.all.map((err) => {
-            // Remove leading slash and replace other slashes with dots for nested fields
             const path = err.path.startsWith('/')
                 ? err.path.substring(1).replace(/\//g, '.')
                 : err.path.replace(/\//g, '.');
@@ -61,17 +60,13 @@ export const handleApplicationError = ({ code, error, set: _set }: ErrorContext)
         'Server error'
     );
 
-    return new Response(
-        JSON.stringify(
-            AppResponse.error(
-                dummySet,
-                Bun.env.NODE_ENV === 'production' ? 'Internal server error' : message,
-                500
-            )
-        ),
-        {
-            status: 500,
-            headers: { 'content-type': 'application/json; charset=utf-8' },
-        }
-    );
+    const userMessage =
+        Bun.env.NODE_ENV === 'production'
+            ? 'Something went wrong on our end. Please try again later.'
+            : message;
+
+    return new Response(JSON.stringify(AppResponse.error(dummySet, userMessage, 500)), {
+        status: 500,
+        headers: { 'content-type': 'application/json; charset=utf-8' },
+    });
 };
